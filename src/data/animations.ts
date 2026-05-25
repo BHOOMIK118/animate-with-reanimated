@@ -64,9 +64,14 @@ import CardSwipeDemo from '@/src/animations/gestures/CardSwipeDemo';
 import CustomDrawerDemo from '@/src/animations/gestures/CustomDrawerDemo';
 import WalletProvisioningDemo from '@/src/animations/transitions/WalletProvisioningDemo';
 import PlasticPeelDemo from '@/src/animations/transitions/plasticPeelAnimation';
+import BookPageCurlAnimation from '@/src/animations/transitions/bookPageCurlAnimation';
+import CustomFlatList from '@/src/animations/transitions/customFlatListAnimation';
+import SynthwaveSpaceGame from '@/src/animations/transitions/SynthwaveSpaceGame';
 import AdobeCardFlip from '@/src/animations/gestures/AdobeCardFlip';
 import SharedElementFlip from '@/src/animations/transitions/SharedElementFlip';
-
+import ScratchCardGame from '@/src/animations/gestures/ScratchCardGame';
+import SpinWheelGame from '@/src/animations/gestures/SpinWheelGame';
+import SlotMachineGame from '@/src/animations/gestures/SlotMachineGame';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ANIMATIONS registry
@@ -76,6 +81,39 @@ import SharedElementFlip from '@/src/animations/transitions/SharedElementFlip';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const ANIMATIONS: AnimationMeta[] = [
+  {
+    id: 'scratch-card-game',
+    title: 'Scratch Card Game',
+    description: 'A physics-driven scratch card using Skia luminance masking. Traces a gesture path to simulate scratching away a metallic foil to reveal a hidden jackpot, with physical scraping haptics.',
+    difficulty: 'advanced',
+    category: 'gestures',
+    tags: ['skia', 'mask', 'haptics', 'scratch'],
+    dependencies: ['@shopify/react-native-skia', 'react-native-reanimated', 'expo-haptics'],
+    component: ScratchCardGame,
+    sourceCode: `// Source code omitted for brevity`
+  },
+  {
+    id: 'spin-wheel-game',
+    title: 'Spin the Wheel',
+    description: 'A high-performance roulette wheel drawn entirely with Skia pie-slice paths. Uses continuous withDecay physics for natural deceleration and modulo math to trigger a ticking haptic on a bouncy flapper.',
+    difficulty: 'advanced',
+    category: 'gestures',
+    tags: ['skia', 'physics', 'decay', 'roulette'],
+    dependencies: ['@shopify/react-native-skia', 'react-native-reanimated', 'expo-haptics'],
+    component: SpinWheelGame,
+    sourceCode: `// Source code omitted for brevity`
+  },
+  {
+    id: 'slot-machine-game',
+    title: 'Slot Machine',
+    description: 'Three infinitely scrolling slot reels driven by a spring-loaded drag lever. Utilizes a real-time Skia motion Blur filter mapped to scroll velocity and sequential heavy-impact stopping haptics.',
+    difficulty: 'advanced',
+    category: 'gestures',
+    tags: ['skia', 'blur', 'physics', 'slots', 'velocity'],
+    dependencies: ['@shopify/react-native-skia', 'react-native-reanimated', 'expo-haptics'],
+    component: SlotMachineGame,
+    sourceCode: `// Source code omitted for brevity`
+  },
   {
     id: 'habit-button',
     title: 'Habit Button',
@@ -1660,12 +1698,12 @@ const animProps = useAnimatedProps(() => {
 
   {
     id: 'plastic-peel',
-    title: 'Plastic Wrap Peel',
+    title: 'Wrap & Peel Studio',
     description:
-      'Skeuomorphic plastic wrap peel transition. Dragging the red tab peels back the glossy wrap with S-curve edge bending, sliding reflection highlights, dynamic creases, and spring snapping to reveal the album details.',
+      'Skeuomorphic protective wrap transitions. Switch between: 1) "Plastic Wrap" (peels back glossy wrap with S-curve bending, sliding reflection highlights, and dynamic creases) and 2) "Packing Paper" (2D page-curl math, perpendicular bisector crease, drop shadow, and fold highlights).',
     difficulty: 'advanced',
     category: 'transitions',
-    tags: ['skia', 'gestures', 'skeuomorphism', 'masking', 'reflections', 'springs'],
+    tags: ['skia', 'gestures', 'skeuomorphism', 'page-curl', 'perpendicular-bisector', 'shadows', 'springs'],
     dependencies: ['react-native-reanimated', 'react-native-gesture-handler', '@shopify/react-native-skia', 'lucide-react-native'],
     component: PlasticPeelDemo,
     sourceCode: `// Dynamic Bezier curved edge that bends inward as you drag
@@ -1744,6 +1782,109 @@ const scaleYVal = interpolate(p, [0, 0.5, 1], [originH.value / CARD_H, originH.v
 
 const tx = interpolate(p, [0, 0.5, 1], [deltaX, deltaX, 0], Extrapolation.CLAMP);
 const ty = interpolate(p, [0, 0.5, 1], [deltaY, deltaY, 0], Extrapolation.CLAMP);`,
+  },
+  {
+    id: 'book-page-curl',
+    title: 'Book Page Curl',
+    description:
+      'Realistic, physics-driven 10-page book page-turn interaction. Drag the right edge/corner leftward to curl pages, showcasing perpendicular bisector math, Skia clipping masks, GPU mirror reflection matrices, and crease lighting overlays.',
+    difficulty: 'advanced',
+    category: 'transitions',
+    tags: ['page-curl', 'perpendicular-bisector', 'reflection', 'masking', 'skia', 'physics'],
+    dependencies: ['react-native-reanimated', 'react-native-gesture-handler', '@shopify/react-native-skia', 'lucide-react-native'],
+    component: BookPageCurlAnimation,
+    sourceCode: `// 2D Reflection Matrix to map unpeeled page contents to the flap
+const reflectionMatrix = useDerivedValue(() => {
+  const w = PAGE_W;
+  const h = PAGE_H;
+  const x = dragX.value;
+  const y = dragY.value;
+  
+  if (x >= w - 1 && y >= h - 1) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  
+  const a = w - x;
+  const b = h - y;
+  const ab2 = a * a + b * b;
+  if (ab2 < 0.01) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  
+  const c = ab2 / 2 + a * x + b * y;
+  
+  const m00 = 1 - (2 * a * a) / ab2;
+  const m01 = -(2 * a * b) / ab2;
+  const m02 = (2 * a * c) / ab2;
+  
+  const m10 = -(2 * a * b) / ab2;
+  const m11 = 1 - (2 * b * b) / ab2;
+  const m12 = (2 * b * c) / ab2;
+  
+  return [
+    m00, m01, m02,
+    m10, m11, m12,
+    0,   0,   1
+  ];
+});`,
+  },
+  {
+    id: 'custom-flatlist',
+    title: 'Virtualized FlatList',
+    description:
+      'High-performance custom virtualized list simulating flatlist windowed rendering. Dynamically computes visible item subsets on the UI thread and dispatches updates cleanly.',
+    difficulty: 'intermediate',
+    category: 'transitions',
+    tags: ['performance', 'virtualization', 'scroll', 'reanimated'],
+    dependencies: ['react-native-reanimated'],
+    component: CustomFlatList,
+    sourceCode: `// High Performance Scroll Handler
+const scrollHandler = useAnimatedScrollHandler({
+  onScroll: (event) => {
+    const y = event.contentOffset.y;
+    scrollY.value = y;
+
+    if (viewportHeight === 0) return;
+
+    // Calculate sliding scale indices
+    const calcStart = Math.max(0, Math.floor((y - OVERSCAN_BUFFER * ITEM_HEIGHT) / ITEM_HEIGHT));
+    const calcEnd = Math.min(MOCK_DATA.length, Math.ceil((y + viewportHeight + OVERSCAN_BUFFER * ITEM_HEIGHT) / ITEM_HEIGHT));
+
+    // Only jump to JS thread if the window range actually shifts
+    if (calcStart !== activeStartIndex.value || calcEnd !== activeEndIndex.value) {
+      activeStartIndex.value = calcStart;
+      activeEndIndex.value = calcEnd;
+      runOnJS(setWindowRange)({ startIndex: calcStart, endIndex: calcEnd });
+    }
+  },
+});`,
+  },
+  {
+    id: 'synthwave-space-game',
+    title: 'Voidwave Space Game',
+    description:
+      'Full synthwave spaceship game. Tilt your phone to navigate a spaceship through neon obstacles on a procedural perspective grid. Features gyroscope controls, lives, shield pickups, difficulty scaling, pause/resume, and high score tracking.',
+    difficulty: 'advanced',
+    category: 'transitions',
+    tags: ['game', 'accelerometer', 'sensors', 'skia', 'procedural', 'frame-callback', 'collision'],
+    dependencies: ['react-native-reanimated', '@shopify/react-native-skia', 'expo-sensors'],
+    component: SynthwaveSpaceGame,
+    sourceCode: `// Game loop — pure UI-thread execution at 60fps
+useFrameCallback(() => {
+  'worklet';
+  if (phaseRef.current !== 'playing') return;
+
+  const tiltDelta = accelX.value * -14;
+  shipX.value = Math.max(SHIP_W / 2 + 4,
+    Math.min(SW - SHIP_W / 2 - 4, shipX.value + tiltDelta));
+
+  // AABB Collision
+  for (const o of obstaclesRef.current) {
+    o.y += o.speed;
+    const hit =
+      shipX.value > o.x - SHIP_W / 2 && shipX.value < o.x + o.w + SHIP_W / 2 &&
+      shipY.value > o.y - SHIP_H / 2 && shipY.value < o.y + o.h + SHIP_H / 2;
+    if (hit && !o.isShield && shieldFrames.value <= 0) {
+      runOnJS(jsLoseLife)();
+    }
+  }
+});`,
   },
 ];
 
